@@ -1,0 +1,80 @@
+# SECURITY - NEVER COMMIT THESE
+.env
+.env.local
+.env.*.local
+**/.env
+*.key
+*.pem
+
+# Dependencies
+node_modules/
+candy-staking-dapp/node_modules/
+
+# Hardhat files
+artifacts/
+cache/
+typechain-types/
+
+# Coverage
+coverage/
+coverage.json
+.coverage_artifacts/
+.coverage_cache/
+.coverage_contracts/
+
+# Gas reports
+gas-report.txt
+gas-report-optimized.txt
+
+# Build outputs
+dist/
+build/
+candy-staking-dapp/dist/
+candy-staking-dapp/build/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.history/
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+
+# Optional npm cache directory
+.npm
+
+# Optional eslint cache
+.eslintcache
+
+# Vite
+.vite/
+candy-staking-dapp/.vite/
+
+# Test files
+.nyc_output/
+
+# Lock files (uncomment if you don't want to commit these)
+# package-lock.json
+# candy-staking-dapp/package-lock.json
+# yarn.lock
