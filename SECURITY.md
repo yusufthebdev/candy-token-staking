@@ -134,7 +134,7 @@ If this project were to be used with real funds, the following would be required
 ### Gas Optimization
 - Deployment costs reduced by 169,067 gas (4.4%)
 - Runtime operations optimized
-- See Optimizations at (./CandyStaking.sol)
+- See Optimizations at [CandyStaking.sol](./CandyStaking.sol):
 
 ### Code Quality
 - OpenZeppelin v5.4.0 battle-tested contracts

@@ -246,7 +246,7 @@ Your rewards will update in real-time on the dashboard. Current reward rate: ~8.
 
 The test suite covers:
 
-**CANDYToken Tests (76 tests)**
+**CANDYToken Tests (36 tests)**
 - Deployment verification
 - Transfer functionality
 - Allowances and approvals
