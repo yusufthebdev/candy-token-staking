@@ -5,7 +5,9 @@ import {
   useDisconnect,        // → "Let people leave the shop"
   useReadContract,      // → "Ask the blockchain questions"
   useWriteContract,     // → "Tell the blockchain to do something"
-  useWaitForTransactionReceipt // → "Wait for the magic to finish"
+  useWaitForTransactionReceipt, // → "Wait for the magic to finish"
+  useChainId,           // → "What network are we on?"
+  useSwitchChain        // → "Switch to the right network"
 } from 'wagmi'
 import { useState, useEffect } from 'react'  // React's memory and timer
 import { parseEther, formatEther } from 'viem' // Convert normal numbers ↔ blockchain numbers
@@ -36,6 +38,13 @@ export default function App() {
   // This tells us who's logged in and if they're connected
   const { address, isConnected } = useAccount()  
   
+  // Check what network the user is on
+  const chainId = useChainId()
+  const { switchChain } = useSwitchChain()
+  
+  // Is user on the wrong network?
+  const isWrongNetwork = isConnected && chainId !== 84532
+  
   // These are the login/logout buttons
   const { connect, connectors } = useConnect()   // → For logging in
   const { disconnect } = useDisconnect()          // → For logging out
@@ -55,16 +64,24 @@ export default function App() {
   // They automatically refresh every few seconds!
   
   // How much candy is in your wallet?
-  const { data: walletBal, refetch: refetchWallet } = useReadContract({
+  const { data: walletBal, refetch: refetchWallet, isError: walletError, error: walletErrorMsg } = useReadContract({
     address: CANDY_ADDRESS, 
     abi: TOKEN_ABI, 
     functionName: 'balanceOf', 
     args: [address], 
     enabled: !!address, // Only ask if someone is connected
+    chainId: 84532, // ← FORCE Base Sepolia network!
     query: {
       refetchInterval: 3000, // Refresh every 3 seconds
     }
   })
+  
+  // Log any errors for debugging
+  useEffect(() => {
+    if (walletError) {
+      console.error("Wallet balance error:", walletErrorMsg)
+    }
+  }, [walletError, walletErrorMsg])
   
   // How much candy did you lock in the staking machine?
   const { data: staked, refetch: refetchStaked } = useReadContract({
@@ -73,6 +90,7 @@ export default function App() {
     functionName: 'balanceOf', 
     args: [address], 
     enabled: !!address,
+    chainId: 84532, // ← FORCE Base Sepolia network!
     query: {
       refetchInterval: 3000, // Refresh every 3 seconds
     }
@@ -85,6 +103,7 @@ export default function App() {
     functionName: 'earned', 
     args: [address], 
     enabled: !!address,
+    chainId: 84532, // ← FORCE Base Sepolia network!
     query: {
       refetchInterval: 2000, // Refresh every 2 seconds (rewards grow fast!)
     }
@@ -95,6 +114,7 @@ export default function App() {
     address: STAKING_ADDRESS, 
     abi: STAKING_ABI, 
     functionName: 'totalStaked',
+    chainId: 84532, // ← FORCE Base Sepolia network!
     query: {
       refetchInterval: 5000, // Refresh every 5 seconds
     }
@@ -102,7 +122,17 @@ export default function App() {
 
   // ========== WRITE TO BLOCKCHAIN (SENDING COMMANDS) ==========
   // This is the magic wand that sends transactions
-  const { writeContract, data: hash, isPending, reset } = useWriteContract()
+  const { writeContract, data: hash, isPending, reset } = useWriteContract({
+    mutation: {
+      onError: (error) => {
+        console.error("Transaction error:", error)
+        // Check if it's a network mismatch error
+        if (error.message?.includes('chain')) {
+          alert('❌ Wrong Network! Please switch to Base Sepolia in MetaMask.')
+        }
+      }
+    }
+  })
   
   // This waits for the APPROVAL transaction to finish
   const { isLoading: confirmingApproval, isSuccess: approvalConfirmed } = useWaitForTransactionReceipt({ 
@@ -111,7 +141,7 @@ export default function App() {
   
   // This waits for the MAIN transaction (stake/claim/exit) to finish
   const { isLoading: confirming, isSuccess: confirmed } = useWaitForTransactionReceipt({ 
-    hash: pendingAction === 'stake' ? null : hash, // Don't watch approval hash here
+    hash: pendingAction === 'stake' && approvalHash ? null : hash, // Don't watch approval hash for stake
   })
 
   // ========== CANDY EXPLOSION EFFECT ==========
@@ -128,12 +158,14 @@ export default function App() {
   // ========== REFRESH ALL DATA FUNCTION ==========
   // Call this after every successful transaction to update all numbers
   const refreshAllData = () => {
+    console.log("Forcing data refresh...")
     setTimeout(() => {
       refetchWallet?.()
       refetchStaked?.()
       refetchRewards?.()
       refetchTotal?.()
-    }, 1000) // Wait 1 second for blockchain to settle
+      console.log("Data refresh triggered")
+    }, 500) // Small delay to let blockchain settle
   }
 
   // ========== STAKING FUNCTION (2-STEP PROCESS) ==========
@@ -178,6 +210,7 @@ export default function App() {
   // This collects your earned candy without unstaking
   const claimRewards = async () => {
     setPendingAction('claim')
+    reset() // Reset writeContract state
     try {
       writeContract({
         address: STAKING_ADDRESS,
@@ -202,6 +235,7 @@ export default function App() {
   // This unstakes everything AND claims all rewards in one transaction!
   const exitAll = async () => {
     setPendingAction('exit')
+    reset() // Reset writeContract state
     try {
       writeContract({
         address: STAKING_ADDRESS,
@@ -256,23 +290,42 @@ export default function App() {
   // ========== WATCH FOR TRANSACTION SUCCESS ==========
   // When stake/claim/exit is confirmed, refresh data and reset
   useEffect(() => {
-    if (confirmed && hash && pendingAction !== 'stake') {
+    if (confirmed && hash) {
       console.log("Transaction confirmed! Refreshing data...")
-      refreshAllData() // Update all balances
-      setPendingAction(null) // Reset action
+      
+      // Force immediate refresh
+      refreshAllData()
+      
+      // Refresh again after a delay (blockchain needs time to settle)
+      setTimeout(() => {
+        refreshAllData()
+      }, 2000)
+      
+      // Reset pending action
+      if (pendingAction !== 'stake') {
+        setPendingAction(null)
+      }
       
       // Show success message
       if (pendingAction === 'claim') {
-        alert("✅ Rewards claimed successfully!")
+        console.log("Rewards claimed successfully!")
       } else if (pendingAction === 'exit') {
-        alert("✅ Exited successfully!")
+        console.log("Exited successfully!")
       }
     }
     
     // For stake confirmation (after approval completes)
     if (confirmed && hash && pendingAction === 'stake' && !approvalHash) {
       console.log("Stake confirmed! Refreshing data...")
+      
+      // Force immediate refresh
       refreshAllData()
+      
+      // Refresh again after a delay
+      setTimeout(() => {
+        refreshAllData()
+      }, 2000)
+      
       setPendingAction(null)
     }
   }, [confirmed, hash, pendingAction, approvalHash])
@@ -309,6 +362,24 @@ export default function App() {
               Stake CANDY → Earn More CANDY Forever
             </p>
           </div>
+
+          {/* ========== WRONG NETWORK WARNING ========== */}
+          {isWrongNetwork && (
+            <div className="mt-8 bg-red-500/20 border-4 border-red-500 backdrop-blur-xl rounded-3xl p-8 animate-pulse">
+              <p className="text-4xl font-bold text-red-300 mb-4">
+                ⚠️ WRONG NETWORK DETECTED!
+              </p>
+              <p className="text-2xl text-white mb-6">
+                You're connected to the wrong network. Please switch to <strong>Base Sepolia Testnet</strong> to see your CANDY tokens!
+              </p>
+              <button
+                onClick={() => switchChain({ chainId: 84532 })}
+                className="px-12 py-6 bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl text-3xl font-bold hover:scale-105 transition shadow-xl"
+              >
+                🔄 Switch to Base Sepolia
+              </button>
+            </div>
+          )}
 
           {/* ========== IF NO ONE IS CONNECTED → SHOW LOGIN BUTTONS ========== */}
           {!isConnected ? (

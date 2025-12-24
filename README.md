@@ -26,6 +26,7 @@ This project consists of two main components:
   - Emergency token rescue function
 
 ### Frontend
+LIVE URL demo on VERCEL: https://candy-token-staking.vercel.app/
 - MetaMask and WalletConnect integration
 - Real-time balance updates
 - Live reward tracking
