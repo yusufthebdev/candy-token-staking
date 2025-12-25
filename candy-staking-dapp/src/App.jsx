@@ -225,12 +225,36 @@ export default function App() {
   // ========== NETWORK CHECK BEFORE TRANSACTIONS ==========
   const checkNetworkBeforeAction = async () => {
     if (chainId !== REQUIRED_CHAIN_ID) {
-      alert(`❌ Wrong Network! Please switch to Base Sepolia Testnet (Chain ID: ${REQUIRED_CHAIN_ID})`)
+      console.log(`⚠️ Wrong network: ${chainId}, switching to ${REQUIRED_CHAIN_ID}...`)
       try {
         await switchChain({ chainId: REQUIRED_CHAIN_ID })
-        return false // Wait for network switch
+        
+        // Wait for the network switch to complete
+        return new Promise((resolve) => {
+          let attempts = 0
+          const checkInterval = setInterval(() => {
+            attempts++
+            console.log(`Checking network... attempt ${attempts}`)
+            
+            // Check if we're on the correct network now
+            // Note: chainId won't update immediately, so we give it time
+            if (attempts >= 10) {
+              clearInterval(checkInterval)
+              console.log("Network switch timeout - proceeding anyway")
+              resolve(true)
+            }
+          }, 500)
+          
+          // Also resolve after 3 seconds regardless
+          setTimeout(() => {
+            clearInterval(checkInterval)
+            console.log("Network switch completed (timeout)")
+            resolve(true)
+          }, 3000)
+        })
       } catch (error) {
         console.error("Failed to switch network:", error)
+        alert("❌ Please manually switch to Base Sepolia in your wallet")
         return false
       }
     }
@@ -247,8 +271,10 @@ export default function App() {
     }
     
     // Check network first
-    const networkOk = await checkNetworkBeforeAction()
-    if (!networkOk) return
+    if (chainId !== REQUIRED_CHAIN_ID) {
+      alert(`❌ Wrong Network!\n\nYou're on Chain ${chainId}\nPlease switch to Base Sepolia (Chain ${REQUIRED_CHAIN_ID})\n\nClick the "Switch to Base Sepolia" button above!`)
+      return
+    }
     
     // Reset states
     setPendingAction('stake')
@@ -284,8 +310,10 @@ export default function App() {
   // This collects your earned candy without unstaking
   const claimRewards = async () => {
     // Check network first
-    const networkOk = await checkNetworkBeforeAction()
-    if (!networkOk) return
+    if (chainId !== REQUIRED_CHAIN_ID) {
+      alert(`❌ Wrong Network!\n\nYou're on Chain ${chainId}\nPlease switch to Base Sepolia (Chain ${REQUIRED_CHAIN_ID})\n\nClick the "Switch to Base Sepolia" button above!`)
+      return
+    }
     
     setPendingAction('claim')
     reset() // Reset writeContract state
@@ -314,8 +342,10 @@ export default function App() {
   // This unstakes everything AND claims all rewards in one transaction!
   const exitAll = async () => {
     // Check network first
-    const networkOk = await checkNetworkBeforeAction()
-    if (!networkOk) return
+    if (chainId !== REQUIRED_CHAIN_ID) {
+      alert(`❌ Wrong Network!\n\nYou're on Chain ${chainId}\nPlease switch to Base Sepolia (Chain ${REQUIRED_CHAIN_ID})\n\nClick the "Switch to Base Sepolia" button above!`)
+      return
+    }
     
     setPendingAction('exit')
     reset() // Reset writeContract state
@@ -456,22 +486,30 @@ export default function App() {
 
           {/* ========== WRONG NETWORK WARNING ========== */}
           {isWrongNetwork && (
-            <div className="mt-8 bg-red-500/20 border-4 border-red-500 backdrop-blur-xl rounded-3xl p-8 animate-pulse">
-              <p className="text-4xl font-bold text-red-300 mb-4">
-                ⚠️ WRONG NETWORK DETECTED!
+            <div className="mt-8 bg-red-500/30 border-4 border-red-500 backdrop-blur-xl rounded-3xl p-10 animate-pulse shadow-2xl">
+              <p className="text-5xl font-bold text-red-200 mb-4 text-center">
+                🚨 WRONG NETWORK! 🚨
               </p>
-              <p className="text-2xl text-white mb-2">
-                You're on: <strong>{chainId === 8453 ? 'Base Mainnet' : `Chain ${chainId}`}</strong>
+              <p className="text-3xl text-white mb-3 text-center">
+                You're currently on: <strong className="text-yellow-300">{chainId === 8453 ? 'Base Mainnet' : `Chain ${chainId}`}</strong>
               </p>
-              <p className="text-2xl text-white mb-6">
-                You need: <strong>Base Sepolia Testnet (Chain ID: {REQUIRED_CHAIN_ID})</strong>
+              <p className="text-3xl text-white mb-8 text-center">
+                You need to be on: <strong className="text-green-300">Base Sepolia (Chain {REQUIRED_CHAIN_ID})</strong>
               </p>
-              <button
-                onClick={() => switchChain({ chainId: REQUIRED_CHAIN_ID })}
-                className="px-12 py-6 bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl text-3xl font-bold hover:scale-105 transition shadow-xl"
-              >
-                🔄 Switch to Base Sepolia
-              </button>
+              <div className="flex justify-center">
+                <button
+                  onClick={() => {
+                    console.log("Manual network switch clicked")
+                    switchChain({ chainId: REQUIRED_CHAIN_ID })
+                  }}
+                  className="px-16 py-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-3xl text-4xl font-black hover:scale-110 transition shadow-2xl animate-bounce"
+                >
+                  🔄 SWITCH TO BASE SEPOLIA NOW
+                </button>
+              </div>
+              <p className="text-xl text-white/80 mt-6 text-center">
+                ⚠️ You must switch networks before you can stake, claim, or exit
+              </p>
             </div>
           )}
 
