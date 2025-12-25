@@ -17,6 +17,9 @@ import confetti from 'canvas-confetti'       // This makes candy explosion when 
 const CANDY_ADDRESS = import.meta.env.VITE_CANDY_ADDRESS || "0xfbdd89f3f3B9f49bD3B34768ad241841165C706f";
 const STAKING_ADDRESS = import.meta.env.VITE_STAKING_ADDRESS || "0x157eD2A2ede49a488c1704bDa4090Da072b978a0";
 
+// BASE SEPOLIA CHAIN ID - This is CRITICAL!
+const REQUIRED_CHAIN_ID = 84532;
+
 // These are cheat sheets so we can talk to your contracts
 // We only include the functions we actually use (makes it faster!)
 const TOKEN_ABI = [
@@ -43,7 +46,7 @@ export default function App() {
   const { switchChain } = useSwitchChain()
   
   // Is user on the wrong network?
-  const isWrongNetwork = isConnected && chainId !== 84532
+  const isWrongNetwork = isConnected && chainId !== REQUIRED_CHAIN_ID
   
   // These are the login/logout buttons
   const { connect, connectors } = useConnect()   // → For logging in
@@ -59,6 +62,22 @@ export default function App() {
   // This remembers the hash of the approval transaction
   const [approvalHash, setApprovalHash] = useState(null)
 
+  // ========== AUTO-SWITCH TO BASE SEPOLIA ON CONNECT ==========
+  // This automatically switches the user to Base Sepolia when they connect
+  useEffect(() => {
+    if (isConnected && chainId !== REQUIRED_CHAIN_ID) {
+      console.log(`⚠️ Wrong network detected! Current: ${chainId}, Required: ${REQUIRED_CHAIN_ID}`)
+      console.log("🔄 Auto-switching to Base Sepolia...")
+      
+      // Wait a moment then auto-switch
+      const timer = setTimeout(() => {
+        switchChain({ chainId: REQUIRED_CHAIN_ID })
+      }, 500)
+      
+      return () => clearTimeout(timer)
+    }
+  }, [isConnected, chainId, switchChain])
+
   // ========== READ DATA FROM BLOCKCHAIN (ASKING QUESTIONS) ==========
   // These hooks ask the blockchain questions and remember the answers
   // They automatically refresh every few seconds!
@@ -69,8 +88,8 @@ export default function App() {
     abi: TOKEN_ABI, 
     functionName: 'balanceOf', 
     args: [address], 
-    enabled: !!address, // Only ask if someone is connected
-    chainId: 84532, // ← FORCE Base Sepolia network!
+    enabled: !!address && !isWrongNetwork, // Only read when on correct network
+    chainId: REQUIRED_CHAIN_ID, // ← FORCE Base Sepolia network!
     query: {
       refetchInterval: 3000, // Refresh every 3 seconds
     }
@@ -89,8 +108,8 @@ export default function App() {
     abi: STAKING_ABI, 
     functionName: 'balanceOf', 
     args: [address], 
-    enabled: !!address,
-    chainId: 84532, // ← FORCE Base Sepolia network!
+    enabled: !!address && !isWrongNetwork,
+    chainId: REQUIRED_CHAIN_ID, // ← FORCE Base Sepolia network!
     query: {
       refetchInterval: 3000, // Refresh every 3 seconds
     }
@@ -102,8 +121,8 @@ export default function App() {
     abi: STAKING_ABI, 
     functionName: 'earned', 
     args: [address], 
-    enabled: !!address,
-    chainId: 84532, // ← FORCE Base Sepolia network!
+    enabled: !!address && !isWrongNetwork,
+    chainId: REQUIRED_CHAIN_ID, // ← FORCE Base Sepolia network!
     query: {
       refetchInterval: 2000, // Refresh every 2 seconds (rewards grow fast!)
     }
@@ -114,7 +133,8 @@ export default function App() {
     address: STAKING_ADDRESS, 
     abi: STAKING_ABI, 
     functionName: 'totalStaked',
-    chainId: 84532, // ← FORCE Base Sepolia network!
+    enabled: !isWrongNetwork,
+    chainId: REQUIRED_CHAIN_ID, // ← FORCE Base Sepolia network!
     query: {
       refetchInterval: 5000, // Refresh every 5 seconds
     }
@@ -137,11 +157,13 @@ export default function App() {
   // This waits for the APPROVAL transaction to finish
   const { isLoading: confirmingApproval, isSuccess: approvalConfirmed } = useWaitForTransactionReceipt({ 
     hash: approvalHash,
+    chainId: REQUIRED_CHAIN_ID,
   })
   
   // This waits for the MAIN transaction (stake/claim/exit) to finish
   const { isLoading: confirming, isSuccess: confirmed } = useWaitForTransactionReceipt({ 
     hash: pendingAction === 'stake' && approvalHash ? null : hash, // Don't watch approval hash for stake
+    chainId: REQUIRED_CHAIN_ID,
   })
 
   // ========== CANDY EXPLOSION EFFECT ==========
@@ -200,6 +222,21 @@ export default function App() {
     }, 3000)
   }
 
+  // ========== NETWORK CHECK BEFORE TRANSACTIONS ==========
+  const checkNetworkBeforeAction = async () => {
+    if (chainId !== REQUIRED_CHAIN_ID) {
+      alert(`❌ Wrong Network! Please switch to Base Sepolia Testnet (Chain ID: ${REQUIRED_CHAIN_ID})`)
+      try {
+        await switchChain({ chainId: REQUIRED_CHAIN_ID })
+        return false // Wait for network switch
+      } catch (error) {
+        console.error("Failed to switch network:", error)
+        return false
+      }
+    }
+    return true
+  }
+
   // ========== STAKING FUNCTION (2-STEP PROCESS) ==========
   // Step 1: Approve the staking contract to take your candy
   // Step 2: Actually stake the candy (happens automatically after approval)
@@ -208,6 +245,10 @@ export default function App() {
       alert("Please enter an amount to stake!")
       return
     }
+    
+    // Check network first
+    const networkOk = await checkNetworkBeforeAction()
+    if (!networkOk) return
     
     // Reset states
     setPendingAction('stake')
@@ -220,7 +261,8 @@ export default function App() {
         address: CANDY_ADDRESS,
         abi: TOKEN_ABI,
         functionName: 'approve',
-        args: [STAKING_ADDRESS, parseEther(amount)]
+        args: [STAKING_ADDRESS, parseEther(amount)],
+        chainId: REQUIRED_CHAIN_ID, // ← Force correct network
       }, {
         onSuccess: (txHash) => {
           console.log("Approval transaction sent:", txHash)
@@ -241,13 +283,18 @@ export default function App() {
   // ========== CLAIM REWARDS FUNCTION ==========
   // This collects your earned candy without unstaking
   const claimRewards = async () => {
+    // Check network first
+    const networkOk = await checkNetworkBeforeAction()
+    if (!networkOk) return
+    
     setPendingAction('claim')
     reset() // Reset writeContract state
     try {
       writeContract({
         address: STAKING_ADDRESS,
         abi: STAKING_ABI,
-        functionName: 'getReward'
+        functionName: 'getReward',
+        chainId: REQUIRED_CHAIN_ID, // ← Force correct network
       }, {
         onSuccess: () => {
           console.log("Claim transaction sent")
@@ -266,13 +313,18 @@ export default function App() {
   // ========== EXIT FUNCTION ==========
   // This unstakes everything AND claims all rewards in one transaction!
   const exitAll = async () => {
+    // Check network first
+    const networkOk = await checkNetworkBeforeAction()
+    if (!networkOk) return
+    
     setPendingAction('exit')
     reset() // Reset writeContract state
     try {
       writeContract({
         address: STAKING_ADDRESS,
         abi: STAKING_ABI,
-        functionName: 'exit'
+        functionName: 'exit',
+        chainId: REQUIRED_CHAIN_ID, // ← Force correct network
       }, {
         onSuccess: () => {
           console.log("Exit transaction sent")
@@ -300,7 +352,8 @@ export default function App() {
           address: STAKING_ADDRESS,
           abi: STAKING_ABI,
           functionName: 'stake',
-          args: [parseEther(amount)]
+          args: [parseEther(amount)],
+          chainId: REQUIRED_CHAIN_ID, // ← Force correct network
         }, {
           onSuccess: (txHash) => {
             console.log("Stake transaction sent:", txHash)
@@ -407,11 +460,14 @@ export default function App() {
               <p className="text-4xl font-bold text-red-300 mb-4">
                 ⚠️ WRONG NETWORK DETECTED!
               </p>
+              <p className="text-2xl text-white mb-2">
+                You're on: <strong>{chainId === 8453 ? 'Base Mainnet' : `Chain ${chainId}`}</strong>
+              </p>
               <p className="text-2xl text-white mb-6">
-                You're connected to the wrong network. Please switch to <strong>Base Sepolia Testnet</strong> to see your CANDY tokens!
+                You need: <strong>Base Sepolia Testnet (Chain ID: {REQUIRED_CHAIN_ID})</strong>
               </p>
               <button
-                onClick={() => switchChain({ chainId: 84532 })}
+                onClick={() => switchChain({ chainId: REQUIRED_CHAIN_ID })}
                 className="px-12 py-6 bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl text-3xl font-bold hover:scale-105 transition shadow-xl"
               >
                 🔄 Switch to Base Sepolia
@@ -429,7 +485,7 @@ export default function App() {
                 {connectors.map(connector => (
                   <button
                     key={connector.id}
-                    onClick={() => connect({ connector })}
+                    onClick={() => connect({ connector, chainId: REQUIRED_CHAIN_ID })} // ← Force Base Sepolia on connect!
                     className="px-16 py-10 bg-gradient-to-r from-pink-500 to-purple-600 rounded-3xl text-4xl font-bold shadow-2xl hover:scale-110 transition transform hover:rotate-2"
                   >
                     {/* Show wallet name (MetaMask, WalletConnect, etc.) */}
@@ -450,24 +506,31 @@ export default function App() {
                     👤 Wallet: {address?.slice(0,8)}...{address?.slice(-6)}
                   </p>
                   
+                  {/* Show current network */}
+                  <p className="font-mono">
+                    🌐 Network: {chainId === REQUIRED_CHAIN_ID 
+                      ? <span className="text-green-400">✅ Base Sepolia</span> 
+                      : <span className="text-red-400">❌ Wrong Network</span>}
+                  </p>
+                  
                   {/* Show how much CANDY is in your wallet */}
                   <p>
                     💰 Wallet Balance: <span className="font-bold text-cyan-300">
-                      {walletBal ? Number(formatEther(walletBal)).toFixed(2) : '0.00'} CANDY
+                      {isWrongNetwork ? '⚠️ Switch Network' : walletBal ? Number(formatEther(walletBal)).toFixed(2) : '0.00'} CANDY
                     </span>
                   </p>
                   
                   {/* Show how much CANDY you staked */}
                   <p>
                     🔒 Staked: <span className="font-bold text-pink-300">
-                      {staked ? Number(formatEther(staked)).toFixed(2) : '0.00'} CANDY
+                      {isWrongNetwork ? '⚠️ Switch Network' : staked ? Number(formatEther(staked)).toFixed(2) : '0.00'} CANDY
                     </span>
                   </p>
                   
                   {/* Show your earned rewards (THIS IS THE EXCITING PART!) */}
                   <div className="bg-gradient-to-r from-yellow-500/20 to-pink-500/20 rounded-2xl p-6 mt-4">
                     <p className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-pink-500 animate-pulse">
-                      🍬 Rewards: {rewards ? Number(formatEther(rewards)).toFixed(4) : '0.0000'} CANDY
+                      🍬 Rewards: {isWrongNetwork ? '⚠️' : rewards ? Number(formatEther(rewards)).toFixed(4) : '0.0000'} CANDY
                     </p>
                   </div>
                 </div>
@@ -485,21 +548,24 @@ export default function App() {
                     placeholder="Amount (e.g. 1000)"
                     value={amount}
                     onChange={e => setAmount(e.target.value)}
-                    className="w-full text-center text-4xl py-6 bg-white/20 rounded-2xl mb-8 placeholder-gray-400 text-white focus:outline-none focus:ring-4 focus:ring-pink-500"
+                    disabled={isWrongNetwork}
+                    className="w-full text-center text-4xl py-6 bg-white/20 rounded-2xl mb-8 placeholder-gray-400 text-white focus:outline-none focus:ring-4 focus:ring-pink-500 disabled:opacity-50"
                   />
                   
                   {/* STAKE BUTTON */}
                   <button
                     onClick={stakeCandy}
-                    disabled={!amount || isPending || confirmingApproval || confirming}
+                    disabled={!amount || isPending || confirmingApproval || confirming || isWrongNetwork}
                     className="w-full py-8 bg-gradient-to-r from-pink-500 to-cyan-500 rounded-3xl text-5xl font-black hover:scale-105 transition shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {/* Show different text based on what's happening */}
-                    {confirmingApproval 
-                      ? "⏳ Approving..." 
-                      : (isPending && pendingAction === 'stake')
-                        ? "🔄 Staking..."
-                        : "🍭 STAKE CANDY"}
+                    {isWrongNetwork 
+                      ? "⚠️ SWITCH NETWORK"
+                      : confirmingApproval 
+                        ? "⏳ Approving..." 
+                        : (isPending && pendingAction === 'stake')
+                          ? "🔄 Staking..."
+                          : "🍭 STAKE CANDY"}
                   </button>
                   
                   {/* Show progress messages */}
@@ -525,7 +591,7 @@ export default function App() {
                   {/* CLAIM REWARDS BUTTON */}
                   <button 
                     onClick={claimRewards}
-                    disabled={isPending || confirming || !rewards || Number(formatEther(rewards || 0n)) < 0.0001}
+                    disabled={isPending || confirming || !rewards || Number(formatEther(rewards || 0n)) < 0.0001 || isWrongNetwork}
                     className="py-10 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-3xl text-3xl font-bold hover:scale-110 transition shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {(isPending || confirming) && pendingAction === 'claim' 
@@ -536,7 +602,7 @@ export default function App() {
                   {/* EXIT ALL BUTTON (unstake + claim in one!) */}
                   <button 
                     onClick={exitAll}
-                    disabled={isPending || confirming || !staked || staked === 0n}
+                    disabled={isPending || confirming || !staked || staked === 0n || isWrongNetwork}
                     className="py-10 bg-gradient-to-r from-red-500 to-pink-600 rounded-3xl text-3xl font-bold hover:scale-110 transition shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {(isPending || confirming) && pendingAction === 'exit' 
@@ -549,7 +615,7 @@ export default function App() {
                 <div className="text-center bg-white/10 backdrop-blur-xl rounded-3xl p-8 border border-white/20">
                   <p className="text-3xl opacity-80 mb-4">🌍 Total Community Staked</p>
                   <p className="text-7xl font-black bg-gradient-to-r from-cyan-400 to-pink-400 bg-clip-text text-transparent">
-                    {totalStaked ? Number(formatEther(totalStaked)).toFixed(0) : '0'} CANDY
+                    {isWrongNetwork ? '⚠️' : totalStaked ? Number(formatEther(totalStaked)).toFixed(0) : '0'} CANDY
                   </p>
                 </div>
               </div>
