@@ -5,6 +5,9 @@ import { injected, walletConnect } from 'wagmi/connectors'
 
 const projectId = '1bb563f4aa90658a4a1164fbf48e5366'  // ← your real WalletConnect ID
 
+// Get RPC URL from environment or use default
+const baseSepoliaRpc = import.meta.env.VITE_BASE_SEPOLIA_RPC_URL || 'https://young-wispy-slug.base-sepolia.quiknode.pro/f6eea1e22f6f0610c861c9a83838f38bcc5d1ea8/'
+
 // ========== WAGMI CONFIGURATION ==========
 // This tells Wagmi which blockchain networks to connect to
 export const config = createConfig({
@@ -19,6 +22,6 @@ export const config = createConfig({
   
   // How to talk to each blockchain (RPC providers)
   transports: {
-    [baseSepolia.id]: http(), // ← Use the default public RPC for Base Sepolia
+    [baseSepolia.id]: http(baseSepoliaRpc), // Use environment variable
   },
 })
