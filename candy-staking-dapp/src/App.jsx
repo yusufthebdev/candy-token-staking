@@ -14,8 +14,8 @@ import { parseEther, formatEther } from 'viem' // Convert normal numbers ↔ blo
 import confetti from 'canvas-confetti'       // This makes candy explosion when you stake!
 
 // YOUR TWO MAGIC ADDRESSES (never change these!)
-const CANDY_ADDRESS = "0xfbdd89f3f3B9f49bD3B34768ad241841165C706f";  // Your candy jar
-const STAKING_ADDRESS = "0x157eD2A2ede49a488c1704bDa4090Da072b978a0";  // Your candy-growing machine
+const CANDY_ADDRESS = import.meta.env.VITE_CANDY_ADDRESS || "0xfbdd89f3f3B9f49bD3B34768ad241841165C706f";
+const STAKING_ADDRESS = import.meta.env.VITE_STAKING_ADDRESS || "0x157eD2A2ede49a488c1704bDa4090Da072b978a0";
 
 // These are cheat sheets so we can talk to your contracts
 // We only include the functions we actually use (makes it faster!)
@@ -158,14 +158,46 @@ export default function App() {
   // ========== REFRESH ALL DATA FUNCTION ==========
   // Call this after every successful transaction to update all numbers
   const refreshAllData = () => {
-    console.log("Forcing data refresh...")
+    console.log("🔄 Starting data refresh...")
+    console.log("Current balances before refresh:", {
+      wallet: walletBal ? formatEther(walletBal) : '0',
+      staked: staked ? formatEther(staked) : '0',
+      rewards: rewards ? formatEther(rewards) : '0'
+    })
+    
+    // Immediate refresh
+    refetchWallet?.()
+    refetchStaked?.()
+    refetchRewards?.()
+    refetchTotal?.()
+    
+    // Second refresh after 1 second
     setTimeout(() => {
+      console.log("🔄 Second refresh wave...")
       refetchWallet?.()
       refetchStaked?.()
       refetchRewards?.()
       refetchTotal?.()
-      console.log("Data refresh triggered")
-    }, 500) // Small delay to let blockchain settle
+    }, 1000)
+    
+    // Third refresh after 3 seconds (blockchain fully settled)
+    setTimeout(() => {
+      console.log("🔄 Final refresh wave...")
+      refetchWallet?.()
+      refetchStaked?.()
+      refetchRewards?.()
+      refetchTotal?.()
+      console.log("✅ All refreshes complete")
+      
+      // Log final balances
+      setTimeout(() => {
+        console.log("Current balances after refresh:", {
+          wallet: walletBal ? formatEther(walletBal) : '0',
+          staked: staked ? formatEther(staked) : '0',
+          rewards: rewards ? formatEther(rewards) : '0'
+        })
+      }, 500)
+    }, 3000)
   }
 
   // ========== STAKING FUNCTION (2-STEP PROCESS) ==========
@@ -290,39 +322,45 @@ export default function App() {
   // ========== WATCH FOR TRANSACTION SUCCESS ==========
   // When stake/claim/exit is confirmed, refresh data and reset
   useEffect(() => {
+    console.log("Transaction status:", { confirmed, hash, pendingAction, approvalHash })
+    
     if (confirmed && hash) {
-      console.log("Transaction confirmed! Refreshing data...")
+      console.log("✅ Transaction confirmed! Hash:", hash)
+      console.log("Pending action:", pendingAction)
       
       // Force immediate refresh
       refreshAllData()
       
       // Refresh again after a delay (blockchain needs time to settle)
       setTimeout(() => {
+        console.log("Running delayed refresh...")
         refreshAllData()
       }, 2000)
       
       // Reset pending action
       if (pendingAction !== 'stake') {
+        console.log("Resetting pending action from:", pendingAction)
         setPendingAction(null)
       }
       
       // Show success message
       if (pendingAction === 'claim') {
-        console.log("Rewards claimed successfully!")
+        console.log("✅ Rewards claimed successfully!")
       } else if (pendingAction === 'exit') {
-        console.log("Exited successfully!")
+        console.log("✅ Exited successfully!")
       }
     }
     
     // For stake confirmation (after approval completes)
     if (confirmed && hash && pendingAction === 'stake' && !approvalHash) {
-      console.log("Stake confirmed! Refreshing data...")
+      console.log("✅ Stake confirmed! Refreshing data...")
       
       // Force immediate refresh
       refreshAllData()
       
       // Refresh again after a delay
       setTimeout(() => {
+        console.log("Running delayed stake refresh...")
         refreshAllData()
       }, 2000)
       
