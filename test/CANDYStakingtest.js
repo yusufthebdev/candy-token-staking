@@ -627,20 +627,21 @@ describe("CandyStaking", function () {
 
   // GROUP 8: Test reentrancy protection (prevents hacking attacks)
   describe("Reentrancy Protection", function () {
-    it("Should prevent reentrancy on stake", async function () {
+    it("Should have nonReentrant modifier on stake", async function () {
       const { candy, staking, alice } = await loadFixture(deployStakingFixture);
       
-      // Normal stake should work fine (ReentrancyGuard protects us from attacks)
+      // This verifies that nonReentrant modifier doesn't break normal operation
+      // Actual reentrancy attack prevention is handled by OpenZeppelin's battle-tested ReentrancyGuard
       const stakeAmount = ethers.parseUnits("1000", 18);
       await candy.connect(alice).approve(await staking.getAddress(), stakeAmount);
       
       await expect(staking.connect(alice).stake(stakeAmount)).to.not.be.reverted;
     });
 
-    it("Should prevent reentrancy on withdraw", async function () {
+    it("Should have nonReentrant modifier on withdraw", async function () {
       const { candy, staking, alice } = await loadFixture(deployStakingFixture);
       
-      // Normal withdraw should work fine (ReentrancyGuard protects us)
+      // This verifies that nonReentrant modifier doesn't break normal operation
       const stakeAmount = ethers.parseUnits("1000", 18);
       await candy.connect(alice).approve(await staking.getAddress(), stakeAmount);
       await staking.connect(alice).stake(stakeAmount);
@@ -648,10 +649,10 @@ describe("CandyStaking", function () {
       await expect(staking.connect(alice).withdraw(stakeAmount)).to.not.be.reverted;
     });
 
-    it("Should prevent reentrancy on getReward", async function () {
+    it("Should have nonReentrant modifier on getReward", async function () {
       const { candy, staking, alice } = await loadFixture(deployStakingFixture);
       
-      // Normal reward claim should work fine (ReentrancyGuard protects us)
+      // This verifies that nonReentrant modifier doesn't break normal operation
       const stakeAmount = ethers.parseUnits("1000", 18);
       await candy.connect(alice).approve(await staking.getAddress(), stakeAmount);
       await staking.connect(alice).stake(stakeAmount);
