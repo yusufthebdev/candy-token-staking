@@ -83,7 +83,7 @@ contract CandyStaking is ReentrancyGuard, Ownable {
         _updateReward(msg.sender);
 
         // OPTIMIZATION 5: Unchecked arithmetic (overflow impossible due to token supply limits)
-        unchecked {
+        unchecked { //unchecked skips Solidity’s safety checks to save gas, and is safe only when your logic already guarantees correctness.
             _totalStaked += amount;
             _balances[msg.sender] += amount;
         }
@@ -99,7 +99,7 @@ contract CandyStaking is ReentrancyGuard, Ownable {
 
         _updateReward(msg.sender);
 
-        unchecked {
+        unchecked { //unchecked skips Solidity’s safety checks to save gas, and is safe only when your logic already guarantees correctness.
             _totalStaked -= amount;
             _balances[msg.sender] -= amount;
         }
