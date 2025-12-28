@@ -8,7 +8,7 @@ pragma solidity ^0.8.20;
 //we need 4 magicbooks from OpenZeppelin
 import "@openzeppelin/contracts/token/ERC20/ERC20.sol";// This brings in a pre-made ERC20 token blueprint from OpenZeppelin.
 import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol"; //permit extension
-import "@openzeppelin/contracts/utils/Pausable.sol"; //pausable function                 // ← NEW: Big red pause button
+import "@openzeppelin/contracts/utils/Pausable.sol"; //pausable function                 
 import "@openzeppelin/contracts/access/Ownable.sol";    //only me is in charge of the superpowers
 
 contract CANDYToken is ERC20, ERC20Permit, Pausable, Ownable {
