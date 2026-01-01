@@ -1,226 +1,94 @@
-# Security Disclosure
+## 🛡️ Security
 
-## Project Status
+### Portfolio Project Disclosure
 
-This is a **demonstration project** designed to showcase smart contract development skills for portfolio purposes. While deployed to mainnet for professional demonstration, this project is **not intended for production use with real funds**.
+This is a **demonstration project** designed to showcase smart contract development capabilities. While deployed to Base mainnet for professional demonstration, it is **not intended for production use with significant funds**.
 
-## Known Security Considerations
+### Security Audit Status
 
-This document transparently discloses known security considerations. In a production environment, these would be addressed through additional measures.
+- **Self-Audit:** ✅ Completed with comprehensive findings documentation
+- **Test Coverage:** ✅ 100% statements, 84% branches, 79 passing tests
+- **Professional Audit:** ❌ Not conducted (appropriate for portfolio projects)
 
-### 1. Owner Centralization
+For detailed security considerations and known limitations, see [SECURITY.md](./SECURITY.md).
 
-**Description:** The contract owner has privileged functions including pause, unpause, and blacklist controls.
+### Key Security Features
 
-**Risk Level:** Medium
+- ✅ Reentrancy protection on all state-changing functions
+- ✅ OpenZeppelin v5.4.0 battle-tested contracts
+- ✅ Custom errors for gas efficiency
+- ✅ Comprehensive test coverage
+- ✅ Gas-optimized with safety preserved
+- ✅ Separate deployer/owner architecture
 
-**Mitigation for Production:**
-- Implement multi-signature wallet (e.g., Gnosis Safe)
-- Add timelock delays for major actions
-- Transition to DAO governance
+### Known Considerations
 
-**Current Status:** Single-owner model for demonstration purposes. Owner is a personal wallet.
+The following are acknowledged design considerations documented in [SECURITY.md](./SECURITY.md):
 
-**Portfolio Note:** This demonstrates understanding of access control patterns while acknowledging centralization risks.
+1. **Owner Centralization** - Single owner has pause and blacklist controls (production would use multi-sig)
+2. **Reward Pool Management** - Requires manual monitoring (production would have automated alerts)
+3. **No Professional Audit** - Self-audited only (production requires third-party audit)
 
----
+These considerations are intentionally documented to demonstrate security awareness and professional transparency.
 
-### 2. Reward Pool Management
+### Production Deployment Recommendations
 
-**Description:** The staking contract requires manual funding of reward tokens. The pool can become depleted.
+If deploying for real use:
+- ✅ Implement multi-signature wallet for owner
+- ✅ Conduct professional security audit ($10k-$30k)
+- ✅ Set up automated monitoring and alerts
+- ✅ Implement timelock for critical operations
+- ✅ Create bug bounty program
+- See [SECURITY.md](./SECURITY.md) for complete checklist
 
-**Risk Level:** Medium
+### Responsible Use
 
-**Mitigation for Production:**
-- Implement automated monitoring system
-- Add `remainingRewards()` view function
-- Set up alerts for low balance
-- Create UI warnings for users
+**⚠️ Use small test amounts only.** This project demonstrates technical capability and security awareness, not production-ready financial infrastructure.
 
-**Current Status:** Manual monitoring. Small test amounts only.
+## 🚀 Future Enhancements
 
-**Portfolio Note:** This demonstrates understanding of operational considerations in DeFi protocols.
+- 🔒 Lock-up periods with bonus rewards
+- 🪙 Multiple reward tokens
+- 🗳️ Governance features
+- 🖼️ NFT staking integration
+- 📊 Analytics dashboard
+- 📱 Mobile app
 
----
+## 🤝 Contributing
 
-### 3. Blacklist + Staking Interaction
+1. Fork the repository
+2. Create a feature branch
+3. Write tests for new features
+4. Ensure all tests pass
+5. Submit a pull request
 
-**Description:** Blacklisted users cannot withdraw staked tokens as the blacklist blocks all transfers.
+## 📄 License
 
-**Risk Level:** High (in production)
+MIT License - see LICENSE file for details
 
-**Mitigation for Production:**
-- Implement emergency withdrawal for blacklisted users
-- Separate blacklist for staking vs transfers
-- Add formal blacklist policy and appeal process
-- Require multi-sig approval for blacklist actions
+## 💬 Support
 
-**Current Status:** Basic blacklist implementation. No production funds at risk.
+For issues and questions:
+- 🐛 Open an issue on GitHub
+- 📚 Check existing issues for solutions
+- 💡 Review test files for usage examples
 
-**Portfolio Note:** This demonstrates awareness of complex interaction effects between contract features.
+## 🙏 Acknowledgments
 
----
-
-### 4. No Professional Audit
-
-**Description:** This project has not undergone a professional third-party security audit.
-
-**Risk Level:** High (in production context)
-
-**Mitigation for Production:**
-- Engage professional auditors (Consensys, Trail of Bits, OpenZeppelin)
-- Budget: $10,000-$30,000
-- Timeline: 2-4 weeks
-- Implement audit recommendations
-
-**Current Status:** Self-audited with comprehensive test coverage (100% statements, 84% branches).
-
-**Portfolio Note:** This demonstrates ability to conduct thorough self-assessment while recognizing the value of professional review.
-
----
-
-### 5. Storage Optimization Trade-offs
-
-**Description:** Uses uint128 for timestamps and reward rates to optimize gas costs.
-
-**Risk Level:** Low
-
-**Mitigation for Production:**
-- Add input validation on `setRewardRate()`
-- Document maximum safe values
-- Monitor for edge cases
-
-**Current Status:** Mathematically safe for realistic values. Type overflow would revert, not silently fail.
-
-**Portfolio Note:** This demonstrates gas optimization techniques with appropriate safety considerations.
+- OpenZeppelin for secure contract libraries
+- Wagmi team for excellent React hooks
+- Base team for the L2 infrastructure
+- Hardhat for development tools
 
 ---
 
-## Production Readiness Checklist
+**⚠️ Important:** This is a portfolio demonstration project. Use small amounts only. Not audited for production use.
 
-If this project were to be used with real funds, the following would be required:
-
-### Critical Requirements
-- [ ] Multi-signature wallet for owner (3-of-5 or higher)
-- [ ] Professional security audit
-- [ ] Bug bounty program
-- [ ] Emergency pause procedures documented
-- [ ] Insurance coverage
-- [ ] Legal review and compliance check
-
-### High Priority
-- [ ] Automated reward pool monitoring
-- [ ] Frontend security audit
-- [ ] Penetration testing
-- [ ] Disaster recovery plan
-- [ ] User education materials
-
-### Recommended
-- [ ] Gradual rollout with caps
-- [ ] Time-locked governance
-- [ ] Decentralization roadmap
-- [ ] Community oversight
+**🔗 Links:**
+- **Live Demo:** https://candy-token-staking.vercel.app/
+- **Repository:** https://gitlab.com/yusufthebdev/candy-token-staking
+- **Developer:** yusufthebdev
 
 ---
 
-## Testing & Verification
-
-### Test Coverage
-- **79 tests passing**
-- **100% statement coverage**
-- **84% branch coverage**  
-- **100% function coverage**
-
-### Gas Optimization
-- Deployment costs reduced by 169,067 gas (4.4%)
-- Runtime operations optimized
-- See Optimizations at [CandyStaking.sol](./CandyStaking.sol):
-
-### Code Quality
-- OpenZeppelin v5.4.0 battle-tested contracts
-- Solidity 0.8.28 with built-in overflow protection
-- Custom errors for gas efficiency
-- Comprehensive inline documentation
-
----
-
-## Responsible Disclosure
-
-If you discover a security vulnerability in this code:
-
-1. **Do not** exploit it on mainnet
-2. **Do not** disclose publicly before notification
-3. **Do** contact: [Your Email]
-4. **Provide:** Detailed description, steps to reproduce, potential impact
-
-Response time: Within 48 hours for critical issues.
-
----
-
-## Educational Purpose Statement
-
-This project demonstrates:
-
-1. **Smart Contract Development**
-   - ERC-20 token implementation with extensions
-   - Staking mechanism with proportional rewards
-   - Access control and emergency functions
-
-2. **Security Awareness**
-   - Reentrancy protection
-   - Overflow/underflow prevention  
-   - Input validation
-   - Access control patterns
-
-3. **Gas Optimization**
-   - Custom errors
-   - Storage packing
-   - Unchecked arithmetic where safe
-
-4. **Testing & Quality**
-   - Comprehensive test suite
-   - High code coverage
-   - Multiple test scenarios
-
-5. **Documentation**
-   - Clear code comments
-   - Professional README
-   - Security disclosures
-   - Gas optimization reports
-
----
-
-## Disclaimer
-
-**This smart contract is provided "as is" for demonstration purposes.**
-
-- **Use at your own risk**
-- **No warranties or guarantees**
-- **Not audited by professional security firms**
-- **Not intended for production use with significant funds**
-- **Deploy small test amounts only**
-
-The developer demonstrates understanding of blockchain security principles but makes no claims of production readiness without the additional measures described above.
-
----
-
-## For Potential Employers/Collaborators
-
-This project showcases:
-
-- End-to-end smart contract development lifecycle
-- Security-conscious development practices
-- Professional documentation standards
-- Testing discipline
-- Honest assessment of limitations
-- Understanding of production requirements
-
-The transparent disclosure of known considerations demonstrates maturity and professional responsibility rather than attempting to hide limitations.
-
-**Questions?** Feel free to reach out to discuss any aspect of this project's architecture, security, or implementation decisions.
-
----
-
-**Last Updated:** 24/12/25
-**Project Repository:** https://gitlab.com/yusufthebdev/candy-token-staking
-**Developer:** yusufthebdev
+**Last Updated:** December 31, 2025
