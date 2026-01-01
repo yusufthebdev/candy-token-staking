@@ -14,8 +14,8 @@ import { parseEther, formatEther } from 'viem' // Convert normal numbers ↔ blo
 import confetti from 'canvas-confetti'       // This makes candy explosion when you stake!
 
 // YOUR TWO MAGIC ADDRESSES (never change these!)
-const CANDY_ADDRESS = import.meta.env.VITE_CANDY_ADDRESS || "0xfbdd89f3f3B9f49bD3B34768ad241841165C706f";
-const STAKING_ADDRESS = import.meta.env.VITE_STAKING_ADDRESS || "0x157eD2A2ede49a488c1704bDa4090Da072b978a0";
+const CANDY_ADDRESS = import.meta.env.VITE_CANDY_ADDRESS || "0xf6682Cf868a238Adb318E88aC5cF1C3c8175dAc8";
+const STAKING_ADDRESS = import.meta.env.VITE_STAKING_ADDRESS || "0x2bd2799c621Cf25b02B4A6403736EA2374eAA431";
 
 // These are cheat sheets so we can talk to your contracts
 // We only include the functions we actually use (makes it faster!)
@@ -43,7 +43,7 @@ export default function App() {
   const { switchChain } = useSwitchChain()
   
   // Is user on the wrong network?
-  const isWrongNetwork = isConnected && chainId !== 84532
+  const isWrongNetwork = isConnected && chainId !== 8453
   
   // These are the login/logout buttons
   const { connect, connectors } = useConnect()   // → For logging in
@@ -81,7 +81,7 @@ export default function App() {
     functionName: 'balanceOf', 
     args: [address], 
     enabled: !!address, // Only ask if someone is connected
-    chainId: 84532, // ← FORCE Base Sepolia network!
+    chainId: 8453, // ← FORCE Base Mainnet network!
     query: {
       refetchInterval: 3000, // Refresh every 3 seconds
     }
@@ -101,7 +101,7 @@ export default function App() {
     functionName: 'balanceOf', 
     args: [address], 
     enabled: !!address,
-    chainId: 84532, // ← FORCE Base Sepolia network!
+    chainId: 8453, // ← FORCE Base Mainnet network!
     query: {
       refetchInterval: 3000, // Refresh every 3 seconds
     }
@@ -114,7 +114,7 @@ export default function App() {
     functionName: 'earned', 
     args: [address], 
     enabled: !!address,
-    chainId: 84532, // ← FORCE Base Sepolia network!
+    chainId: 8453, // ← FORCE Base Mainnet network!
     query: {
       refetchInterval: 2000, // Refresh every 2 seconds (rewards grow fast!)
     }
@@ -125,7 +125,7 @@ export default function App() {
     address: STAKING_ADDRESS, 
     abi: STAKING_ABI, 
     functionName: 'totalStaked',
-    chainId: 84532, // ← FORCE Base Sepolia network!
+    chainId: 8453, // ← FORCE Base Mainnet network!
     query: {
       refetchInterval: 5000, // Refresh every 5 seconds
     }
@@ -139,7 +139,7 @@ export default function App() {
         console.error("Transaction error:", error)
         // Check if it's a network mismatch error
         if (error.message?.includes('chain')) {
-          alert('❌ Wrong Network! Please switch to Base Sepolia in MetaMask.')
+          alert('❌ Wrong Network! Please switch to Base Mainnet in MetaMask.')
         }
       }
     }
@@ -419,13 +419,13 @@ export default function App() {
                 ⚠️ WRONG NETWORK DETECTED!
               </p>
               <p className="text-2xl text-white mb-6">
-                You're connected to the wrong network. Please switch to <strong>Base Sepolia Testnet</strong> to see your CANDY tokens!
+                You're connected to the wrong network. Please switch to <strong>Base Mainnet</strong> to see your CANDY tokens!
               </p>
               <button
-                onClick={() => switchChain({ chainId: 84532 })}
+                onClick={() => switchChain({ chainId: 8453 })}
                 className="px-12 py-6 bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl text-3xl font-bold hover:scale-105 transition shadow-xl"
               >
-                🔄 Switch to Base Sepolia
+                🔄 Switch to Base Mainnet
               </button>
             </div>
           )}

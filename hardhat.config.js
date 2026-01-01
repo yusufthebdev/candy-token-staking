@@ -1,33 +1,49 @@
 require("@nomicfoundation/hardhat-toolbox");
 require("@nomicfoundation/hardhat-verify");
+require("hardhat-gas-reporter");
 require("dotenv").config();
 
 /** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
-  solidity: "0.8.28",
-
-  networks: {
-    baseSepolia: {
-      url: process.env.BASE_SEPOLIA_RPC_URL || "https://sepolia.base.org",
-      chainId: 84532,
-      accounts: [
-        process.env.PRIVATE_KEY,
-        process.env.ALICE_PRIVATE_KEY,
-        process.env.BOB_PRIVATE_KEY
-      ].filter(Boolean),
+  solidity: {
+    version: "0.8.28",
+    settings: {
+      optimizer: {
+        enabled: true,
+        runs: 200,
+      },
     },
   },
 
-  // ✅ ETHERSCAN API V2 FORMAT 
+  networks: {
+    // Base Mainnet - Production deployment
+    baseMainnet: {
+      url: process.env.BASE_MAINNET_RPC_URL || "https://mainnet.base.org",
+      chainId: 8453,
+      accounts: [process.env.PRIVATE_KEY].filter(Boolean),
+      gasPrice: "auto",
+    },
+  },
+
+  gasReporter: {
+    enabled: true,
+    currency: 'USD',
+    gasPrice: 21,
+    token: 'ETH',
+    coinmarketcap: process.env.COINMARKETCAP_API_KEY,
+    outputFile: 'gas-report.txt',
+    noColors: true,
+  },
+
   etherscan: {
-    apiKey: process.env.BASESCAN_API_KEY || "placeholder",  // <-- V2 requires single string API key
+    apiKey: process.env.BASESCAN_API_KEY || "placeholder",
     customChains: [
       {
-        network: "baseSepolia",
-        chainId: 84532,
+        network: "base",
+        chainId: 8453,
         urls: {
-          apiURL: "https://api-sepolia.basescan.org/api",
-          browserURL: "https://sepolia.basescan.org"
+          apiURL: "https://api.basescan.org/api",
+          browserURL: "https://basescan.org"
         }
       }
     ]
