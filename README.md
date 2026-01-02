@@ -456,3 +456,4 @@ Approximate gas costs on Base Mainnet:
 - **Live Demo:** https://candy-token-staking.vercel.app/
 - **Repository:** https://gitlab.com/yusufthebdev/candy-token-staking
 - **Developer:** Yusuf
+- **Twitter/X:** @yusufthebdev
