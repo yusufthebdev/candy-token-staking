@@ -187,12 +187,15 @@ npx hardhat run scripts/fundStaking.js --network baseMainnet
 ```
 **What it does:** Transfers CANDY tokens to the staking contract for reward distribution.
 
+**switch deployer private address to new owner private address in .env**
+
 ### 🔐 Security Note
 
 **Why separate deployer and owner?**
 - If deployer wallet is compromised during deployment, owner wallet stays safe
 - Professional standard for production deployments
 - Clear separation of deployment operations vs ongoing management
+- DO NOT FORGET TO SWITCH DEPLOYER PRIVATE ADDRESS TO NEW OWNER PRIVATE ADDRESS IN YOUR ENV
 
 ## 🛠️ Smart Contract Development
 
