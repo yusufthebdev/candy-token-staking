@@ -6,7 +6,7 @@ const { ethers } = require("hardhat");
 
 async function main() {
     console.log("========================================");
-    console.log("🔍 PRE-DEPLOYMENT CHECKLIST FOR BASE MAINNET");
+    console.log("PRE-DEPLOYMENT CHECKLIST FOR BASE MAINNET");
     console.log("========================================\n");
 
     let allChecksPassed = true;
@@ -16,7 +16,7 @@ async function main() {
     // Get accounts
     const [deployer] = await ethers.getSigners();
     
-    console.log("📋 CHECKING DEPLOYMENT CONFIGURATION...\n");
+    console.log("CHECKING DEPLOYMENT CONFIGURATION...\n");
 
     // ========== CHECK 1: Network Configuration ==========
     console.log("✓ CHECK 1: Network Configuration");
@@ -25,10 +25,10 @@ async function main() {
     console.log(`  Chain ID: ${network.chainId}`);
     
     if (network.chainId !== 8453n) {
-        errors.push("❌ WRONG NETWORK! Must be Base Mainnet (Chain ID: 8453)");
+        errors.push("WRONG NETWORK! Must be Base Mainnet (Chain ID: 8453)");
         allChecksPassed = false;
     } else {
-        console.log("  ✅ Correct network: Base Mainnet\n");
+        console.log("Correct network: Base Mainnet\n");
     }
 
     // ========== CHECK 2: Deployer Account ==========
@@ -42,10 +42,10 @@ async function main() {
     // Estimated deployment cost: ~0.005 ETH
     const minBalance = ethers.parseEther("0.001");
     if (balance < minBalance) {
-        errors.push(`❌ INSUFFICIENT BALANCE! Need at least 0.001 ETH, have ${balanceInEth} ETH`);
+        errors.push(`INSUFFICIENT BALANCE! Need at least 0.001 ETH, have ${balanceInEth} ETH`);
         allChecksPassed = false;
     } else {
-        console.log("  ✅ Sufficient balance for deployment\n");
+        console.log("Sufficient balance for deployment\n");
     }
 
     // ========== CHECK 3: Owner Address Configuration ==========
@@ -55,24 +55,24 @@ async function main() {
     const OWNER_ADDRESS = process.env.OWNER_ADDRESS;
     
     if (!OWNER_ADDRESS) {
-        errors.push("❌ OWNER_ADDRESS not set in .env file!");
+        errors.push("OWNER_ADDRESS not set in .env file!");
         allChecksPassed = false;
-        console.log("  ❌ OWNER_ADDRESS environment variable is missing\n");
+        console.log("OWNER_ADDRESS environment variable is missing\n");
     } else {
         console.log(`  Owner Address: ${OWNER_ADDRESS}`);
         
         // Verify owner address is valid
         if (!ethers.isAddress(OWNER_ADDRESS)) {
-            errors.push("❌ OWNER_ADDRESS is not a valid Ethereum address!");
+            errors.push("OWNER_ADDRESS is not a valid Ethereum address!");
             allChecksPassed = false;
         } else {
-            console.log("  ✅ Valid owner address format");
+            console.log("Valid owner address format");
             
             // Check if owner is different from deployer
             if (OWNER_ADDRESS.toLowerCase() === deployer.address.toLowerCase()) {
-                warnings.push("⚠️  WARNING: Owner and Deployer are the same address");
-                console.log("  ⚠️  Owner and Deployer are the SAME address");
-                console.log("  This means deployer will have owner privileges\n");
+                warnings.push("WARNING: Owner and Deployer are the same address");
+                console.log("Owner and Deployer are the SAME address");
+                console.log("This means deployer will have owner privileges\n");
             } else {
                 console.log("  ✅ Owner is different from deployer (GOOD!)\n");
             }
@@ -181,11 +181,11 @@ async function main() {
 
     // ========== FINAL SUMMARY ==========
     console.log("========================================");
-    console.log("📊 CHECKLIST SUMMARY");
+    console.log("CHECKLIST SUMMARY");
     console.log("========================================\n");
 
     if (errors.length > 0) {
-        console.log("🚨 CRITICAL ERRORS (Must fix before deployment):");
+        console.log("CRITICAL ERRORS (Must fix before deployment):");
         errors.forEach(error => console.log(`  ${error}`));
         console.log("");
     }
@@ -202,7 +202,12 @@ async function main() {
         console.log("📝 NEXT STEPS:");
         console.log("1. Review all warnings above");
         console.log("2. Run: npx hardhat test");
-        console.log("3. If tests pass, run: npx hardhat run scripts/deployToMainnet.js --network baseMainnet");
+        console.log("3. If tests pass, run: npx hardhat run scripts/deployTokenOnly.js --network baseMainnet");
+        console.log("4. If tests pass, run: npx hardhat run scripts/transferTokenOwnership.js --network baseMainnet");
+        console.log("5. If tests pass, run: npx hardhat run scripts/deployStakingOnly.js --network baseMainnet");
+        console.log("6. If tests pass, run: npx hardhat run scripts/transferStakingOwnership.js --network baseMainnet");
+        console.log("7. If tests pass, run: npx hardhat run scripts/checkOwnership.js --network baseMainnet");
+        console.log("8. If tests pass, run: npx hardhat run scripts/fundStaking.js --network baseMainnet");
         console.log("");
         console.log("🎯 You are READY to deploy to Base Mainnet!");
     } else {

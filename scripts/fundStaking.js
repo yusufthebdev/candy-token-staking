@@ -3,7 +3,7 @@ const hre = require("hardhat");
 
 async function main() {
     console.log("========================================");
-    console.log("💰 FUNDING STAKING CONTRACT");
+    console.log("FUNDING STAKING CONTRACT");
     console.log("========================================\n");
 
     const [signer] = await ethers.getSigners();
@@ -30,7 +30,7 @@ async function main() {
     console.log("");
 
     if (yourBalance < FUND_AMOUNT) {
-        console.error("❌ Insufficient balance!");
+        console.error("Insufficient balance!");
         console.error(`You need ${ethers.formatUnits(FUND_AMOUNT, 18)} CANDY but only have ${ethers.formatUnits(yourBalance, 18)}`);
         return;
     }
@@ -41,11 +41,11 @@ async function main() {
     console.log("");
 
     // Transfer tokens to staking contract
-    console.log("🔄 Transferring tokens to staking contract...");
+    console.log("Transferring tokens to staking contract...");
     const tx = await candy.transfer(STAKING_ADDRESS, FUND_AMOUNT);
     console.log("Transaction hash:", tx.hash);
     
-    console.log("⏳ Waiting for confirmation...");
+    console.log("Waiting for confirmation...");
     await tx.wait();
 
     // Wait a moment for state to update
@@ -55,18 +55,18 @@ async function main() {
     const newStakingBalance = await candy.balanceOf(STAKING_ADDRESS);
     const newYourBalance = await candy.balanceOf(signer.address);
 
-    console.log("\n✅ Transfer completed!");
+    console.log("\nTransfer completed!");
     console.log("");
-    console.log("📊 Updated Balances:");
+    console.log("Updated Balances:");
     console.log("Your balance:", ethers.formatUnits(newYourBalance, 18), "CANDY");
     console.log("Staking balance:", ethers.formatUnits(newStakingBalance, 18), "CANDY");
     console.log("");
 
     if (newStakingBalance >= currentStakingBalance + FUND_AMOUNT) {
-        console.log("✅ Verification passed!");
+        console.log("Verification passed!");
         console.log(`Staking contract funded with ${ethers.formatUnits(FUND_AMOUNT, 18)} CANDY`);
     } else {
-        console.error("⚠️ Balance verification unclear - check transaction on BaseScan");
+        console.error("Balance verification unclear - check transaction on BaseScan");
     }
 
     console.log("\nView transaction:");

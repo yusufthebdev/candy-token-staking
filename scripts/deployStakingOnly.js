@@ -3,7 +3,7 @@ const hre = require("hardhat");
 
 async function main() {
     console.log("========================================");
-    console.log("🚀 DEPLOYING STAKING CONTRACT ONLY");
+    console.log("DEPLOYING STAKING CONTRACT ONLY");
     console.log("========================================\n");
 
     const [deployer] = await ethers.getSigners();
@@ -16,13 +16,13 @@ async function main() {
     console.log("");
 
     // Deploy staking contract
-    console.log("📦 Deploying CandyStaking...");
+    console.log("Deploying CandyStaking...");
     const CandyStaking = await ethers.getContractFactory("CandyStaking");
     const staking = await CandyStaking.deploy(CANDY_ADDRESS, OWNER_ADDRESS);
     await staking.waitForDeployment();
 
     const stakingAddress = await staking.getAddress();
-    console.log("✅ CandyStaking deployed to:", stakingAddress);
+    console.log("CandyStaking deployed to:", stakingAddress);
 }
 
 main()

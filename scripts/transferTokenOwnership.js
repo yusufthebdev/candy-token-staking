@@ -3,7 +3,7 @@ const hre = require("hardhat");
 
 async function main() {
     console.log("========================================");
-    console.log("🔄 TRANSFERRING TOKEN OWNERSHIP");
+    console.log("TRANSFERRING TOKEN OWNERSHIP");
     console.log("========================================\n");
 
     const [deployer] = await ethers.getSigners();
@@ -13,7 +13,7 @@ async function main() {
     const OWNER_ADDRESS = process.env.OWNER_ADDRESS;
 
     if (!OWNER_ADDRESS) {
-        console.error("❌ OWNER_ADDRESS not set in .env");
+        console.error("OWNER_ADDRESS not set in .env");
         process.exit(1);
     }
 
@@ -29,33 +29,33 @@ async function main() {
     console.log("Current token owner:", currentOwner);
 
     if (currentOwner.toLowerCase() === OWNER_ADDRESS.toLowerCase()) {
-        console.log("✅ Already correct owner!");
+        console.log("Already correct owner!");
         return;
     }
 
     if (currentOwner.toLowerCase() !== deployer.address.toLowerCase()) {
-        console.error("❌ You are not the current owner!");
+        console.error("You are not the current owner!");
         console.error("Current owner must transfer ownership");
         return;
     }
 
     // Transfer ownership
-    console.log("\n🔄 Transferring ownership...");
+    console.log("\nTransferring ownership...");
     const tx = await candy.transferOwnership(OWNER_ADDRESS);
     console.log("Transaction hash:", tx.hash);
     
-    console.log("⏳ Waiting for confirmation...");
+    console.log("Waiting for confirmation...");
     await tx.wait();
 
     // Verify
     const newOwner = await candy.owner();
-    console.log("\n✅ Ownership transferred!");
+    console.log("\nOwnership transferred!");
     console.log("New owner:", newOwner);
     
     if (newOwner.toLowerCase() === OWNER_ADDRESS.toLowerCase()) {
-        console.log("✅ Verification passed!");
+        console.log("Verification passed!");
     } else {
-        console.error("❌ Verification failed - owner mismatch!");
+        console.error("Verification failed - owner mismatch!");
     }
 }
 

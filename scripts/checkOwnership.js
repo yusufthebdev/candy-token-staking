@@ -3,7 +3,7 @@ const hre = require("hardhat");
 
 async function main() {
     console.log("========================================");
-    console.log("🔍 CHECKING CONTRACT OWNERSHIP");
+    console.log("CHECKING CONTRACT OWNERSHIP");
     console.log("========================================\n");
 
     const [signer] = await ethers.getSigners();
@@ -14,31 +14,31 @@ async function main() {
     console.log("");
 
     // Check Token ownership
-    console.log("📊 CANDY TOKEN");
+    console.log("CANDY TOKEN");
     console.log("Address:", CANDY_ADDRESS);
     const candy = await ethers.getContractAt("CANDYToken", CANDY_ADDRESS);
     const tokenOwner = await candy.owner();
     console.log("Owner:", tokenOwner);
     
     if (tokenOwner.toLowerCase() === signer.address.toLowerCase()) {
-        console.log("✅ You are the token owner!");
+        console.log("You are the token owner!");
     } else {
-        console.log("❌ You are NOT the token owner");
+        console.log("You are NOT the token owner");
     }
     
     console.log("");
 
     // Check Staking ownership
-    console.log("🎯 CANDY STAKING");
+    console.log("CANDY STAKING");
     console.log("Address:", STAKING_ADDRESS);
     const staking = await ethers.getContractAt("CandyStaking", STAKING_ADDRESS);
     const stakingOwner = await staking.owner();
     console.log("Owner:", stakingOwner);
     
     if (stakingOwner.toLowerCase() === signer.address.toLowerCase()) {
-        console.log("✅ You are the staking owner!");
+        console.log("You are the staking owner!");
     } else {
-        console.log("❌ You are NOT the staking owner");
+        console.log("You are NOT the staking owner");
     }
 
     console.log("");
@@ -51,10 +51,10 @@ async function main() {
     if (bothOwned) {
         console.log("🎉 You own BOTH contracts!");
     } else if (tokenOwner.toLowerCase() === stakingOwner.toLowerCase()) {
-        console.log("ℹ️  Both contracts have the same owner");
+        console.log("Both contracts have the same owner");
         console.log("   Owner:", tokenOwner);
     } else {
-        console.log("⚠️  Contracts have different owners!");
+        console.log("Contracts have different owners!");
     }
 }
 
